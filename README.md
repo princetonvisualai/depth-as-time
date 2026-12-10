@@ -35,6 +35,7 @@ scripts/
   depth_strips.py   1. layer-by-layer readout strips (teacher or student)
   rho_curve.py      1. the depth schedule rho(i)
   sample.py         2. generate images
+  speed.py          2. time per image, teacher vs students
   eval_fid.py       2. FID-50k
   distill.py        3. stage 1: distill teacher -> student (no data needed)
   fd_posttrain.py   3. stage 2: FD-loss post-training
@@ -58,7 +59,7 @@ checkpoints/
 ```
 
 - **Teachers**: the public MeanFlow SiT weights from [zhuyu-cs/MeanFlow](https://github.com/zhuyu-cs/MeanFlow) ([Google Drive](https://drive.google.com/drive/folders/1oWt6tdm5WIeVaZnBuUVheKIG3cNDffl9?usp=drive_link)).
-- **Students and statistics**: `bash scripts/download.sh` fetches them from the [v1.0 release](https://github.com/princetonvisualai/depth-as-time/releases/tag/v1.0) (~0.6 GB; `bash scripts/download.sh l2_nub1_fd` for one student plus the statistics).
+- **Students and statistics**: `bash scripts/download.sh` fetches them from the [v1.0 release](https://github.com/princetonvisualai/depth-as-time/releases/tag/v1.0) (~1.3 GB; `bash scripts/download.sh l2_nub1_fd` for one student plus the statistics).
 
 #### 1. See depth as time
 
@@ -106,6 +107,24 @@ python scripts/eval_fid.py --student checkpoints/students/l2_nub1_fd.pt --cfg 1.
 `depth_strips.py --student ...` draws the same layer-by-layer strip for a student.
 
 FID numbers in the table were computed on an NVIDIA L40; other GPUs can differ slightly in the last digits (e.g. `b2_nub2_fd` gives 5.856 on an RTX 3090). `eval_fid.py` fits in 24 GB.
+
+**Faster students.** Sharing blocks shrinks the parameters but not the compute: a block applied 24 times costs as much as 24 different blocks. These students instead apply their 2 shared blocks fewer times (K′ < 24); each application covers a wider span of depth, and a second clock tells the block how wide. They need no guidance, so one image is one network call, as for the teacher.
+
+| Checkpoint | Block applications | Parameters | FID-50k (no guidance) | Speedup, batch 1 | Speedup, batch 256 |
+|---|---|---|---|---|---|
+| SiT-L/2 teacher | 24 | 459.4M | 4.01 | 1× (13.8 ms) | 1× (2.47 ms) |
+| `l2_nub2_k12_fd_nocfg.pt` | 12 | 46.5M | 5.10 | 1.65× | 1.98× |
+| `l2_nub2_k8_fd_nocfg.pt` | 8 | 46.5M | 5.98 | 2.27× | 2.94× |
+| `l2_nub2_k6_fd_nocfg.pt` | 6 | 46.5M | 6.83 | 2.82× | 3.87× |
+| `l2_nub2_k4_fd_nocfg.pt` | 4 | 46.5M | 9.89 | 3.67× | 5.73× |
+
+Wall-clock network time per image on one NVIDIA L40 (eager PyTorch; batch 1 in fp32, batch 256 in bf16; the VAE decode, identical for every model, is excluded). For comparison, the 24-application student `l2_nub2_fd` runs at 0.94× / 0.98×. Reproduce with:
+
+```bash
+python scripts/speed.py --teacher checkpoints/teachers/sit_l_2_meanflow_ema.pt --arch L/2 \
+    --students checkpoints/students/l2_nub2_k{12,8,6,4}_fd_nocfg.pt
+python scripts/eval_fid.py --student checkpoints/students/l2_nub2_k8_fd_nocfg.pt --cfg 1.0
+```
 
 #### 3. Retrain the compression
 
