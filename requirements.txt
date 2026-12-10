@@ -1,0 +1,10 @@
+# Tested with Python 3.10 and the versions in brackets.
+torch>=2.1          # (2.1.2)
+torchvision>=0.16   # (0.16.2)
+timm>=1.0           # (1.0.26)  SiT blocks; SigLIP and MAE for FD-loss
+diffusers>=0.27     # (0.27.2)  stabilityai/sd-vae-ft-ema decoder
+pytorch-fid==0.3.0  #           Inception for FID and FD-loss
+scipy>=1.10         # (1.15.3)
+numpy<2             # (1.26.4)
+matplotlib          # (3.10)    rho curve
+huggingface_hub     # (0.25.2)  checkpoint download

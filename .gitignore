@@ -1,0 +1,5 @@
+checkpoints
+outputs/
+runs/
+__pycache__/
+*.pyc
