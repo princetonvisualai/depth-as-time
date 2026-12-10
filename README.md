@@ -113,6 +113,8 @@ python scripts/eval_fid.py --student checkpoints/students/l2_nub1_fd.pt --cfg 1.
 
 `depth_strips.py --student ...` draws the same layer-by-layer strip for a student.
 
+FID numbers in the table were computed on an NVIDIA L40; other GPUs can differ slightly in the last digits (e.g. `b2_nub2_fd` gives 5.856 on an RTX 3090). `eval_fid.py` fits in 24 GB.
+
 #### 3. Retrain the compression
 
 **Stage 1: distillation.** No dataset is needed. The student sees Gaussian noise and random labels, and each of its K block applications is matched to the corresponding teacher block (normalised hidden-state MSE) plus the final output. Only the shared blocks and the depth clock train. The paper's L/2 runs used an effective batch of 256 for 1.2M steps (learning rate 1e-4, cosine decay over the last 150k steps):

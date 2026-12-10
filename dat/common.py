@@ -47,8 +47,11 @@ def load_vae(device="cuda"):
     return AutoencoderKL.from_pretrained(VAE_ID).to(device).eval().requires_grad_(False)
 
 
-def decode(vae, latents):
-    """Latents -> images in [0, 1]."""
+def decode(vae, latents, chunk=None):
+    """Latents -> images in [0, 1]. `chunk` decodes that many at a time to save GPU memory
+    (the VAE decoder needs ~0.2 GB per 256x256 image)."""
+    if chunk and latents.shape[0] > chunk:
+        return torch.cat([decode(vae, l) for l in latents.split(chunk)])
     return ((vae.decode(latents / LATENT_SCALE).sample + 1) / 2).clamp(0, 1)
 
 

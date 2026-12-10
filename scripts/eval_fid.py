@@ -24,7 +24,8 @@ def main():
     p.add_argument("--cfg", type=float, nargs="+", default=[1.0])
     p.add_argument("--steps", type=int, default=1)
     p.add_argument("--n", type=int, default=50000)
-    p.add_argument("--batch", type=int, default=100)
+    p.add_argument("--batch", type=int, default=100, help="samples per draw of noise and labels (part of the protocol)")
+    p.add_argument("--decode_batch", type=int, default=25, help="VAE-decode this many at a time (memory only)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default="")
     a = p.parse_args()
@@ -42,7 +43,7 @@ def main():
                 b = min(a.batch, a.n - i)
                 z = torch.randn(b, 4, 32, 32, device=dev, generator=g)
                 y = torch.randint(0, 1000, (b,), device=dev, generator=g)
-                img = dat.decode(vae, dat.generate(model, z, y, cfg, a.steps))
+                img = dat.decode(vae, dat.generate(model, z, y, cfg, a.steps), a.decode_batch)
                 feats.append(fid.features(inception, img).cpu().numpy())
                 if (i // a.batch) % 50 == 0:
                     print(f"  cfg {cfg}: {i + b}/{a.n}  {(i + b) / (time.time() - t0):.0f} img/s", flush=True)
