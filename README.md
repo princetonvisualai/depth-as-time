@@ -90,10 +90,10 @@ The students keep the teacher's input layer and output head but replace its L di
 
 | Checkpoint | Teacher | Shared blocks | Parameters | FID-50k (1 step) | Guidance |
 |---|---|---|---|---|---|
-| `l2_nub1_fd.pt` | SiT-L/2 (459.4M, FID 4.01) | 1 | 26.3M | 4.87 | 1.4 |
-| `l2_nub2_fd.pt` | SiT-L/2 | 2 | 45.1M | 4.04 | 1.3 |
-| `b2_nub2_fd.pt` | SiT-B/2 (131.3M, FID 6.17) | 2 | 25.8M | 5.84 | 1.2 |
-| `l2_nub1_distill.pt` | SiT-L/2 | 1 | 26.3M | 11.75 | 1.5 |
+| [`l2_nub1_fd.pt`](https://github.com/princetonvisualai/depth-as-time/releases/download/v1.0/l2_nub1_fd.pt) | SiT-L/2 (459.4M, FID 4.01) | 1 | 26.3M | 4.87 | 1.4 |
+| [`l2_nub2_fd.pt`](https://github.com/princetonvisualai/depth-as-time/releases/download/v1.0/l2_nub2_fd.pt) | SiT-L/2 | 2 | 45.1M | 4.04 | 1.3 |
+| [`b2_nub2_fd.pt`](https://github.com/princetonvisualai/depth-as-time/releases/download/v1.0/b2_nub2_fd.pt) | SiT-B/2 (131.3M, FID 6.17) | 2 | 25.8M | 5.84 | 1.2 |
+| [`l2_nub1_distill.pt`](https://github.com/princetonvisualai/depth-as-time/releases/download/v1.0/l2_nub1_distill.pt) | SiT-L/2 | 1 | 26.3M | 11.75 | 1.5 |
 
 The first three are distilled and then FD-loss post-trained; the last is distillation only (stage 1). Guidance above 1 costs a second forward pass.
 
@@ -113,10 +113,10 @@ FID numbers in the table were computed on an NVIDIA L40; other GPUs can differ s
 | Checkpoint | Block applications | Parameters | FID-50k (no guidance) | Speedup, batch 1 | Speedup, batch 256 |
 |---|---|---|---|---|---|
 | SiT-L/2 teacher | 24 | 459.4M | 4.01 | 1× (13.8 ms) | 1× (2.47 ms) |
-| `l2_nub2_k12_fd_nocfg.pt` | 12 | 46.5M | 5.10 | 1.65× | 1.98× |
-| `l2_nub2_k8_fd_nocfg.pt` | 8 | 46.5M | 5.98 | 2.27× | 2.94× |
-| `l2_nub2_k6_fd_nocfg.pt` | 6 | 46.5M | 6.83 | 2.82× | 3.87× |
-| `l2_nub2_k4_fd_nocfg.pt` | 4 | 46.5M | 9.89 | 3.67× | 5.73× |
+| [`l2_nub2_k12_fd_nocfg.pt`](https://github.com/princetonvisualai/depth-as-time/releases/download/v1.0/l2_nub2_k12_fd_nocfg.pt) | 12 | 46.5M | 5.10 | 1.65× | 1.98× |
+| [`l2_nub2_k8_fd_nocfg.pt`](https://github.com/princetonvisualai/depth-as-time/releases/download/v1.0/l2_nub2_k8_fd_nocfg.pt) | 8 | 46.5M | 5.98 | 2.27× | 2.94× |
+| [`l2_nub2_k6_fd_nocfg.pt`](https://github.com/princetonvisualai/depth-as-time/releases/download/v1.0/l2_nub2_k6_fd_nocfg.pt) | 6 | 46.5M | 6.83 | 2.82× | 3.87× |
+| [`l2_nub2_k4_fd_nocfg.pt`](https://github.com/princetonvisualai/depth-as-time/releases/download/v1.0/l2_nub2_k4_fd_nocfg.pt) | 4 | 46.5M | 9.89 | 3.67× | 5.73× |
 
 Wall-clock network time per image on one NVIDIA L40 (eager PyTorch; batch 1 in fp32, batch 256 in bf16; the VAE decode, identical for every model, is excluded). For comparison, the 24-application student `l2_nub2_fd` runs at 0.94× / 0.98×. Reproduce with:
 
