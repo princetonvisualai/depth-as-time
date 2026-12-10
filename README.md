@@ -2,7 +2,7 @@
 
 # Depth As Time in One-Step Generative Models
 
-Arnold Caleb Asiimwe · William Yang · Sanghyuk Chun · Esin Tureci · Olga Russakovsky
+[Arnold Caleb Asiimwe](https://www.cs.princeton.edu/~aa0008/) · [William Yang](https://yang-william.github.io/) · [Sanghyuk Chun](https://sanghyukchun.github.io/home/) · [Esin Tureci](https://sites.google.com/view/esintureci/home) · [Olga Russakovsky](https://www.cs.princeton.edu/~olgarus/)
 
 Princeton University
 
