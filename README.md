@@ -19,6 +19,12 @@ Princeton University
 
 ### Code
 
+**Reproduce with a coding agent.** Clone the repository, open it in Claude Code, Codex, Cursor or a similar agent, and ask:
+
+> Reproduce the results in the README tables.
+
+The agent follows [`AGENTS.md`](AGENTS.md): it downloads the checkpoints, runs the evaluations and reports a table of its numbers next to the paper's. Without an agent, one command does the same: `bash scripts/reproduce.sh students` (other targets: `quick`, `fast`, `strips`, `all`); the table is written to `outputs/reproduce.md`.
+
 Everything here is PyTorch and runs on ImageNet 256×256 MeanFlow SiT models (latent space, `sd-vae-ft-ema` decoder). There are three things you can do:
 
 1. **See depth as time**: decode every block of a MeanFlow teacher with its own output head.
@@ -40,6 +46,8 @@ scripts/
   distill.py        3. stage 1: distill teacher -> student (no data needed)
   fd_posttrain.py   3. stage 2: FD-loss post-training
   download.sh       fetch the students and statistics into checkpoints/
+  reproduce.sh      one command per README result, with a comparison table
+AGENTS.md           instructions for coding agents asked to reproduce the results
 ```
 
 #### Setup
